@@ -1,0 +1,36 @@
+<UserControl x:Class="WslBackupManager.App.Views.Controls.IncrementEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:WslBackupManager.App.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:IncrementEditor}">
+    <StackPanel>
+        <CheckBox IsChecked="{Binding UseGeneral}" Content="Same as in Settings" Margin="0,0,0,10"
+                  Visibility="{Binding CanFollowGeneral, Converter={StaticResource ShowIf}}" AutomationProperties.Name="Same as in Settings" />
+        <CheckBox IsChecked="{Binding Enabled}" IsEnabled="{Binding IsEditable}" Content="Make live backups incremental" AutomationProperties.Name="Incremental backups" />
+        <TextBlock Style="{StaticResource Caption}" Margin="28,2,0,10" TextWrapping="Wrap" Text="{Binding IncrementalHelp}" />
+
+        <StackPanel Margin="28,0,0,0" Visibility="{Binding ShowsRule, Converter={StaticResource ShowIf}}">
+            <TextBlock Text="Start a new full backup" Style="{StaticResource FieldLabel}" />
+            <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsEditable}">
+                <ComboBox ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" MinWidth="260" AutomationProperties.Name="When a new full backup starts">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:RuleChoice}">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox Text="{Binding EveryBackups, UpdateSourceTrigger=PropertyChanged}" Width="64" Margin="10,0,0,0" AutomationProperties.Name="Number of backups"
+                         Visibility="{Binding ShowsBackups, Converter={StaticResource ShowIf}}" />
+                <TextBlock Text="backups" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="{Binding ShowsBackups, Converter={StaticResource ShowIf}}" />
+                <TextBox Text="{Binding EveryDays, UpdateSourceTrigger=PropertyChanged}" Width="64" Margin="10,0,0,0" AutomationProperties.Name="Number of days"
+                         Visibility="{Binding ShowsDays, Converter={StaticResource ShowIf}}" />
+                <TextBlock Text="days" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="{Binding ShowsDays, Converter={StaticResource ShowIf}}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding RuleDescription}" />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding NewFullHelp}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

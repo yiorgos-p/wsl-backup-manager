@@ -1,0 +1,61 @@
+<UserControl x:Class="WslBackupManager.App.Views.Dialogs.ReplaceDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dialogs="clr-namespace:WslBackupManager.App.ViewModels.Dialogs"
+             xmlns:wsl="clr-namespace:WslBackupManager.Core.Wsl;assembly=WslBackupManager.Core"
+             xmlns:controls="clr-namespace:WslBackupManager.App.Views.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=dialogs:ReplaceDialogViewModel}">
+    <StackPanel>
+        <TextBlock Text="Backup" Style="{StaticResource FieldLabel}" />
+        <Border Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{Binding BackupSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Backup.FileName}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="Distro to replace" Style="{StaticResource FieldLabel}" />
+        <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" AutomationProperties.Name="Distro to replace">
+            <ComboBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type wsl:DistroInfo}">
+                    <TextBlock>
+                        <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding StateText, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </TextBlock>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ItemsControl ItemsSource="{Binding TargetNotes}" Focusable="False" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="•" Style="{StaticResource Secondary}" />
+                        <TextBlock Grid.Column="1" Text="{Binding}" Style="{StaticResource Secondary}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <CheckBox IsChecked="{Binding SafetySnapshot}" Margin="0,16,0,0" FontWeight="SemiBold"
+                  Content="Take a safety snapshot first (recommended)" />
+        <TextBlock Style="{StaticResource Caption}" Margin="28,2,0,0"
+                   Text="If the restore fails, the original is put back automatically. The snapshot stays in your backups, marked Safety." />
+        <controls:InfoBar Severity="Error" Title="No way back" Message="{Binding SnapshotWarning}" Margin="0,10,0,0"
+                          Visibility="{Binding SafetySnapshot, Converter={StaticResource HideIf}}" />
+
+        <CheckBox IsChecked="{Binding VerifyFirst}" Content="Verify the backup's checksum first" Margin="0,12,0,0"
+                  Visibility="{Binding CanVerify, Converter={StaticResource ShowIf}}" />
+
+        <TextBlock Text="{Binding ConfirmPrompt}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6" FontWeight="SemiBold" />
+        <TextBox Text="{Binding ConfirmationText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding HasTarget}"
+                 AutomationProperties.Name="Type the distro name to confirm" />
+        <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource ErrorText}"
+                   Visibility="{Binding ValidationMessage, Converter={StaticResource ShowIf}}" />
+    </StackPanel>
+</UserControl>

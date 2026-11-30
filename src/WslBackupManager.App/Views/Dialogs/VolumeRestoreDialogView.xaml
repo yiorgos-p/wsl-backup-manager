@@ -1,0 +1,39 @@
+<UserControl x:Class="WslBackupManager.App.Views.Dialogs.VolumeRestoreDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dialogs="clr-namespace:WslBackupManager.App.ViewModels.Dialogs"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=dialogs:VolumeRestoreDialogViewModel}">
+    <StackPanel>
+        <Border Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="20" Margin="2,0,12,0"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding BackupSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Backup.FileName}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Text="Volume to fill" Style="{StaticResource FieldLabel}" />
+        <TextBox Text="{Binding VolumeName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Volume to fill" />
+        <TextBlock Text="{Binding NameError}" Style="{StaticResource ErrorText}"
+                   Visibility="{Binding NameError, Converter={StaticResource ShowIf}}" />
+
+        <CheckBox IsChecked="{Binding AllowExisting}" Content="Fill the volume that is already there" Margin="0,12,0,0"
+                  Visibility="{Binding ExistingVolume, Converter={StaticResource ShowIf}}" />
+        <TextBlock Text="{Binding ExistsNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Visibility="{Binding ExistsNote, Converter={StaticResource ShowIf}}" />
+        <TextBlock Text="{Binding Note}" Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,12,0,0" />
+
+        <CheckBox IsChecked="{Binding VerifyFirst}" Content="Verify the backup's checksum first" Margin="0,16,0,0"
+                  Visibility="{Binding CanVerify, Converter={StaticResource ShowIf}}" />
+    </StackPanel>
+</UserControl>

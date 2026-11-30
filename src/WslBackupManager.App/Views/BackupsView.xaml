@@ -1,0 +1,257 @@
+<UserControl x:Class="WslBackupManager.App.Views.BackupsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:WslBackupManager.App.ViewModels"
+             xmlns:controls="clr-namespace:WslBackupManager.App.Views.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:BackupsViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="32,24,32,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Backups" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding BackupRoot}">
+                    <Run Text="{Binding Summary, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding BackupRoot, Mode=OneWay}" />
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="16,0,0,0">
+                <Button Command="{Binding TestRestoreCommand}" ToolTip="Restore each distro's newest backup into a throwaway distro and check that it starts (your distros aren't touched)">
+                    <controls:IconLabel Glyph="&#xE9D9;" Text="Test a restore…" />
+                </Button>
+                <Button Command="{Binding CleanUpCommand}" Margin="8,0,0,0" ToolTip="Delete old backups according to your clean-up rules (you'll see a preview first)">
+                    <controls:IconLabel Glyph="&#xE74D;" Text="Clean up…" />
+                </Button>
+                <Button Command="{Binding OpenBackupFolderCommand}" Margin="8,0,0,0" ToolTip="Open the backup folder in Explorer">
+                    <controls:IconLabel Glyph="&#xE838;" Text="Open folder" />
+                </Button>
+                <Button Command="{Binding RefreshCommand}" Margin="8,0,0,0" ToolTip="Rescan the backup folder">
+                    <controls:IconLabel Glyph="&#xE72C;" Text="Refresh" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1">
+            <controls:InfoBar Margin="0,16,0,0" Severity="Error" Title="Couldn't read your backups" Message="{Binding LoadError}"
+                              Visibility="{Binding LoadError, Converter={StaticResource ShowIf}}" />
+            <controls:InfoBar Margin="0,16,0,0" Severity="Warning" Title="Locked backups" Message="{Binding LockedText}"
+                              Visibility="{Binding LockedText, Converter={StaticResource ShowIf}}">
+                <Button Command="{Binding UnlockCommand}" HorizontalAlignment="Left">
+                    <controls:IconLabel Glyph="&#xE785;" Text="Unlock…" />
+                </Button>
+            </controls:InfoBar>
+        </StackPanel>
+
+        <!-- Toolbar: filter on the left, actions for the selected backup on the right -->
+        <Grid Grid.Row="2" Margin="0,16,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding DistroFilter}" SelectedItem="{Binding SelectedDistro}" MinWidth="180"
+                      VerticalAlignment="Center" AutomationProperties.Name="Show backups of" ToolTip="Show backups of" />
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Command="{Binding RestoreCommand}" Margin="8,0,0,0" ToolTip="Restore this backup as a new, separate distro">
+                    <controls:IconLabel Glyph="&#xE777;" Text="Restore as new…" />
+                </Button>
+                <Button Command="{Binding BrowseCommand}" Margin="8,0,0,0" ToolTip="Look inside this backup and take single files or folders out of it">
+                    <controls:IconLabel Glyph="&#xE8B7;" Text="Browse…" />
+                </Button>
+                <Button Command="{Binding ReplaceCommand}" Margin="8,0,0,0" ToolTip="Overwrite an existing distro with this backup">
+                    <controls:IconLabel Glyph="&#xE8AB;" Text="Replace…" />
+                </Button>
+                <Button x:Name="VerifyButton" Margin="8,0,0,0" Click="OnVerifyClick" ToolTip="Check the backup isn't damaged"
+                        IsEnabled="{Binding CanVerify}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:IconLabel Glyph="&#xE9D5;" Text="Verify" />
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10" Margin="8,1,0,0" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Quick check (checksum)" Command="{Binding VerifyQuickCommand}" />
+                            <MenuItem Header="Deep check (reads the whole archive)" Command="{Binding VerifyDeepCommand}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Rectangle Width="1" Height="20" Margin="12,0,4,0" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                <Button Command="{Binding TogglePinCommand}" Style="{StaticResource SubtleButton}" ToolTip="Pinned backups are never cleaned up automatically (pinning one backup of a chain pins the whole chain)"
+                        AutomationProperties.Name="{Binding PinText}">
+                    <controls:IconLabel Glyph="{Binding PinGlyph}" Text="{Binding PinText}" />
+                </Button>
+                <Button Command="{Binding EditNotesCommand}" Style="{StaticResource SubtleButton}" ToolTip="Edit notes" AutomationProperties.Name="Edit notes">
+                    <controls:IconLabel Glyph="&#xE70F;" Text="Notes" />
+                </Button>
+                <Button Command="{Binding ShowInExplorerCommand}" Style="{StaticResource SubtleButton}" ToolTip="Show in Explorer" AutomationProperties.Name="Show in Explorer">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE838;" />
+                </Button>
+                <Button Command="{Binding DeleteCommand}" Style="{StaticResource SubtleButton}" ToolTip="Delete this backup" AutomationProperties.Name="Delete">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" />
+                </Button>
+            </WrapPanel>
+        </Grid>
+
+        <!-- The list -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <DataGrid x:Name="BackupGrid" ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                          HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" CanUserDeleteRows="False"
+                          CanUserResizeRows="False" CanUserReorderColumns="False" Background="Transparent" BorderThickness="0"
+                          RowStyle="{StaticResource ListGridRow}" CellStyle="{StaticResource ListGridCell}"
+                          AutomationProperties.Name="Backups">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="32" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <Grid ToolTip="{Binding MetadataProblem}" Background="Transparent">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" FontSize="14" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                                   Visibility="{Binding HasMetadataError, Converter={StaticResource ShowIf}}" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE9CE;" FontSize="14" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                   Visibility="{Binding HasNoMetadata, Converter={StaticResource ShowIf}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Distro" Binding="{Binding Distro}" Width="125" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTemplateColumn Header="Created" Width="170" SortMemberPath="CreatedUtc">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <TextBlock Text="{Binding CreatedText}" ToolTip="{Binding CreatedAgo}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Kind" Width="100" SortMemberPath="KindText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="9" Padding="6,0,6,1" Margin="-6,0,0,0">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSafety}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SystemFillColorAttentionBackgroundBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                                                        <Setter Property="BorderThickness" Value="1" />
+                                                        <Setter Property="ToolTip" Value="Taken automatically before a restore replaced the distro" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding KindText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Chain" Width="130" SortMemberPath="ChainText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ChainText}" ToolTip="{Binding ChainTip}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Format" Width="84" SortMemberPath="FormatText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding EncryptionTip}" Background="Transparent">
+                                        <TextBlock Text="{Binding FormatText}" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="12" Margin="6,2,0,0"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" AutomationProperties.Name="Encrypted"
+                                                   Visibility="{Binding IsEncrypted, Converter={StaticResource ShowIf}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="76" SortMemberPath="SizeBytes" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTemplateColumn Width="44" SortMemberPath="Pinned">
+                            <DataGridTemplateColumn.Header>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE718;" FontSize="13" ToolTip="Pinned" AutomationProperties.Name="Pinned" />
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE718;" FontSize="14" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" ToolTip="Pinned: never cleaned up automatically"
+                                               Visibility="{Binding Pinned, Converter={StaticResource ShowIf}}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Last verified" Width="220" SortMemberPath="VerifyText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <DockPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="Mark" DockPanel.Dock="Left" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" Text="" />
+                                        <TextBlock x:Name="Label" Text="{Binding VerifyText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding VerifyText}" />
+                                    </DockPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding VerifyOk}" Value="True">
+                                            <Setter TargetName="Mark" Property="Text" Value="&#xE73E;" />
+                                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding VerifyOk}" Value="False">
+                                            <Setter TargetName="Mark" Property="Text" Value="&#xE711;" />
+                                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding VerifyOk}" Value="{x:Null}">
+                                            <Setter TargetName="Mark" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Notes" Width="*" MinWidth="80" SortMemberPath="Notes">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                                    <TextBlock Text="{Binding Notes}" ToolTip="{Binding Notes}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Restore as new…" Command="{Binding RestoreCommand}" />
+                            <MenuItem Header="Replace…" Command="{Binding ReplaceCommand}" />
+                            <MenuItem Header="Browse…" Command="{Binding BrowseCommand}" />
+                            <Separator />
+                            <MenuItem Header="Quick check" Command="{Binding VerifyQuickCommand}" />
+                            <MenuItem Header="Deep check" Command="{Binding VerifyDeepCommand}" />
+                            <Separator />
+                            <MenuItem Header="{Binding PinText}" Command="{Binding TogglePinCommand}" />
+                            <MenuItem Header="Edit notes…" Command="{Binding EditNotesCommand}" />
+                            <MenuItem Header="Show in Explorer" Command="{Binding ShowInExplorerCommand}" />
+                            <Separator />
+                            <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                </DataGrid>
+
+                <StackPanel Visibility="{Binding IsEmpty, Converter={StaticResource ShowIf}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7B8;" FontSize="40" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="No backups yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                    <TextBlock Style="{StaticResource Secondary}" TextAlignment="Center" MaxWidth="420"
+                               Text="Back up a distro from the Distros page and it shows up here. Backups are saved in the folder above; you can change it in Settings." />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

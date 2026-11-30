@@ -1,0 +1,47 @@
+<UserControl x:Class="WslBackupManager.App.Views.OperationPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:WslBackupManager.App.ViewModels"
+             xmlns:controls="clr-namespace:WslBackupManager.App.Views.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:OperationViewModel}">
+    <StackPanel>
+        <!-- While an operation runs -->
+        <Border Style="{StaticResource Card}" Visibility="{Binding IsRunning, Converter={StaticResource ShowIf}}"
+                AutomationProperties.Name="Operation progress">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" Margin="0,2,0,10" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+
+                    <ProgressBar Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                                 Maximum="100" AutomationProperties.Name="Progress" />
+                    <Grid Margin="0,8,0,0">
+                        <TextBlock Text="{Binding Transfer}" Style="{StaticResource Caption}" />
+                        <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Right">
+                            <Run Text="Elapsed " /><Run Text="{Binding Elapsed, Mode=OneWay}" />
+                        </TextBlock>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding Note, Converter={StaticResource ShowIf}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="12" Margin="0,0,6,0"
+                                   Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Cancel" Command="{Binding CancelCommand}" Margin="24,0,0,0" MinWidth="96"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- After it finishes, until dismissed or the next one starts -->
+        <controls:InfoBar Margin="0" Message="{Binding ResultMessage}" Severity="{Binding ResultSeverity}"
+                          CloseCommand="{Binding DismissResultCommand}"
+                          Visibility="{Binding ResultMessage, Converter={StaticResource ShowIf}}" />
+    </StackPanel>
+</UserControl>

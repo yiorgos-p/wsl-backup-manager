@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>0.17.1</Version>
+    <Product>WSL Backup Manager</Product>
+    <Authors>WSL Backup Manager contributors</Authors>
+    <Copyright>Copyright (c) 2026 WSL Backup Manager contributors</Copyright>
+    <!-- .NET 9+ marks its exes CET-compatible (shadow stacks), and a Windows 10 without its later updates then refuses to start them:
+         "Your Windows doesn't fully support CET" (seen on Windows 10 22H2 19045.2006). -->
+    <CETCompat>false</CETCompat>
+  </PropertyGroup>
+</Project>

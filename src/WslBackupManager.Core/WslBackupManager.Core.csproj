@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WslBackupManager.Core.Tests" />
+    <!-- release.ps1 passes -p:UpdateFeed=...; see WbmInfo.BuiltInUpdateFeed. -->
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" Condition="'$(UpdateFeed)' != ''" />
+    <!-- release.ps1 passes -p:UpdatePublicKey=... (the key it signs wbm-update.json with); see WbmInfo.BuiltInUpdatePublicKey. -->
+    <AssemblyMetadata Include="UpdatePublicKey" Value="$(UpdatePublicKey)" Condition="'$(UpdatePublicKey)' != ''" />
+  </ItemGroup>
+
+</Project>

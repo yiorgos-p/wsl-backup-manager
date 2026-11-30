@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WslBackupManager.App/WslBackupManager.App.csproj" />
+    <Project Path="src/WslBackupManager.Cli/WslBackupManager.Cli.csproj" />
+    <Project Path="src/WslBackupManager.Core/WslBackupManager.Core.csproj" />
+  </Folder>
+</Solution>

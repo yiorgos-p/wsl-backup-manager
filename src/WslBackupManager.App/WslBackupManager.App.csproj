@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (NotifyIcon); everything else is WPF. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>WslBackupManager</AssemblyName>
+    <RootNamespace>WslBackupManager.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Program.Main runs wbm's commands (for scheduled tasks) or the window. -->
+    <StartupObject>WslBackupManager.App.Program</StartupObject>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <!-- WPF0001: Application.ThemeMode (the built-in Fluent theme) is flagged experimental.
+         WFO0003: a WinForms analyzer that wants the DPI mode set in code; WPF reads it from app.manifest. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms' implicit usings clash with WPF names (Application, Button, Color...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <!-- WPF leaves System.IO out (Path clashes with Shapes.Path); none of our C# uses Shapes. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppLogo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="System.CommandLine" Version="2.0.14" />
+  </ItemGroup>
+
+  <!-- wbm's commands, built in: scheduled tasks run this exe with wbm's arguments, and it works without a window. -->
+  <ItemGroup>
+    <Compile Include="..\WslBackupManager.Cli\**\*.cs"
+             Exclude="..\WslBackupManager.Cli\Program.cs;..\WslBackupManager.Cli\bin\**;..\WslBackupManager.Cli\obj\**"
+             LinkBase="Cli" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\WslBackupManager.Core\WslBackupManager.Core.csproj" />
+  </ItemGroup>
+
+</Project>

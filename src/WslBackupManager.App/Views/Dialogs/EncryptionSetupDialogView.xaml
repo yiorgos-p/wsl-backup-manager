@@ -1,0 +1,58 @@
+<UserControl x:Class="WslBackupManager.App.Views.Dialogs.EncryptionSetupDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dialogs="clr-namespace:WslBackupManager.App.ViewModels.Dialogs"
+             xmlns:controls="clr-namespace:WslBackupManager.App.Views.Controls"
+             xmlns:infra="clr-namespace:WslBackupManager.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=dialogs:EncryptionSetupDialogViewModel}">
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Style="{StaticResource Secondary}"
+                   Text="New backups will be encrypted (AES-256) as they are written. Backups made before stay as they are. This is your recovery key:" />
+
+        <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="16,14">
+            <StackPanel>
+                <TextBox Text="{Binding RecoveryKeyText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                         FontFamily="Cascadia Mono, Consolas" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                         AutomationProperties.Name="Recovery key" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Command="{Binding CopyKeyCommand}" Margin="0,0,8,0">
+                        <controls:IconLabel Glyph="&#xE8C8;" Text="Copy" />
+                    </Button>
+                    <Button Command="{Binding SaveKeyCommand}">
+                        <controls:IconLabel Glyph="&#xE74E;" Text="Save to a file…" />
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding CopyNote}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding CopyNote, Converter={StaticResource ShowIf}}" />
+            </StackPanel>
+        </Border>
+
+        <controls:InfoBar Severity="Warning" Title="Don't lose this key" Message="{Binding Warning}" Margin="0,12,0,0" />
+        <TextBlock Text="{Binding SameKeyNote}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                   Visibility="{Binding SameAsOffsite, Converter={StaticResource ShowIf}}" />
+
+        <CheckBox IsChecked="{Binding UsePassword}" Content="Also unlock with a password" Margin="0,16,0,0" />
+        <StackPanel Visibility="{Binding UsePassword, Converter={StaticResource ShowIf}}" Margin="28,4,0,0">
+            <TextBlock Text="{Binding PasswordNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+            <TextBlock Text="Password" Style="{StaticResource FieldLabel}" Margin="0,8,0,4" />
+            <PasswordBox infra:PasswordBoxAssist.Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Password" />
+            <TextBlock Text="Once more" Style="{StaticResource FieldLabel}" Margin="0,8,0,4" />
+            <PasswordBox infra:PasswordBoxAssist.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Password again" />
+        </StackPanel>
+
+        <CheckBox IsChecked="{Binding Saved}" Margin="0,16,0,0" FontWeight="SemiBold">
+            <TextBlock Text="I have saved the recovery key somewhere safe, away from this PC" TextWrapping="Wrap" />
+        </CheckBox>
+        <StackPanel Visibility="{Binding Saved, Converter={StaticResource ShowIf}}" Margin="28,6,0,0">
+            <TextBlock Text="To show you have it, type its last 5 characters" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+            <TextBox Text="{Binding LastGroup, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" MaxLength="12"
+                     FontFamily="Cascadia Mono, Consolas" CharacterCasing="Upper" AutomationProperties.Name="Last 5 characters of the key" />
+        </StackPanel>
+
+        <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource ErrorText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                   Visibility="{Binding ValidationMessage, Converter={StaticResource ShowIf}}" />
+    </StackPanel>
+</UserControl>
